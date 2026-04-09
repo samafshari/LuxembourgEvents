@@ -1,0 +1,60 @@
+@using WhatsUpLuxembourg.Modules.Pharmacies
+@inject PharmaciesService PharmaciesService
+
+<div class="module-panel">
+    <div class="module-header">
+        <span class="module-title"><span class="icon">💊</span> Pharmacies de Garde</span>
+        <span class="module-badge">ON DUTY</span>
+    </div>
+    <div class="module-body">
+        @if (_loading)
+        {
+            <div class="module-loading">
+                <span class="loading-spinner"></span> Loading pharmacies...
+            </div>
+        }
+        else
+        {
+            <div style="font-size: var(--font-size-xs); color: var(--text-muted); margin-bottom: 0.375rem;">
+                EMERGENCY: 112 │ PHARMACIES ON DUTY TODAY
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>PHARMACY</th>
+                        <th>CITY</th>
+                        <th>PHONE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pharm in _pharmacies)
+                    {
+                        <tr>
+                            <td>
+                                <span class="status-dot @(pharm.OnDuty ? "green" : "red")"></span>
+                            </td>
+                            <td>
+                                <div style="color: var(--text-bright);">@pharm.Name</div>
+                                <div style="font-size: var(--font-size-xs); color: var(--text-muted);">@pharm.Address</div>
+                            </td>
+                            <td style="color: var(--accent-cyan);">@pharm.City</td>
+                            <td style="color: var(--accent-amber);">@pharm.Phone</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@code {
+    private List<Pharmacy> _pharmacies = new();
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _pharmacies = await PharmaciesService.GetOnDutyPharmaciesAsync();
+        _loading = false;
+    }
+}

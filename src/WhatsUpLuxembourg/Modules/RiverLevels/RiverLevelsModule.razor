@@ -1,0 +1,80 @@
+@using WhatsUpLuxembourg.Modules.RiverLevels
+@inject RiverLevelsService RiverLevelsService
+
+<div class="module-panel @(FullWidth ? "span-2" : "")">
+    <div class="module-header">
+        <span class="module-title"><span class="icon">🌊</span> River Levels</span>
+        @{
+            var alertCount = _stations.Count(s => s.AlertLevel is "warning" or "danger");
+        }
+        @if (alertCount > 0)
+        {
+            <span class="module-badge error">@alertCount ALERTS</span>
+        }
+        else
+        {
+            <span class="module-badge">NORMAL</span>
+        }
+    </div>
+    <div class="module-body">
+        @if (_loading)
+        {
+            <div class="module-loading">
+                <span class="loading-spinner"></span> Loading river data...
+            </div>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>RIVER</th>
+                        <th>STATION</th>
+                        <th style="text-align: right;">LEVEL</th>
+                        <th style="text-align: right;">TREND</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in _stations)
+                    {
+                        var statusColor = s.AlertLevel switch
+                        {
+                            "danger" => "red",
+                            "warning" => "amber",
+                            "watch" => "blue",
+                            _ => "green"
+                        };
+                        <tr>
+                            <td style="color: var(--accent-cyan);">@s.River</td>
+                            <td>@s.Station</td>
+                            <td style="text-align: right; font-weight: 600; color: var(--text-bright);">
+                                @s.Level.ToString("F0") cm
+                            </td>
+                            <td style="text-align: right; color: @(s.Trend > 0 ? "var(--accent-red)" : s.Trend < 0 ? "var(--accent-green)" : "var(--text-muted)");">
+                                @(s.Trend > 0 ? "▲" : s.Trend < 0 ? "▼" : "─") @Math.Abs(s.Trend).ToString("F0") cm/h
+                            </td>
+                            <td>
+                                <span class="status-dot @statusColor"></span>
+                                <span style="font-size: var(--font-size-xs); text-transform: uppercase;">@s.AlertLevel</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool FullWidth { get; set; }
+
+    private List<RiverStation> _stations = new();
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _stations = await RiverLevelsService.GetRiverLevelsAsync();
+        _loading = false;
+    }
+}

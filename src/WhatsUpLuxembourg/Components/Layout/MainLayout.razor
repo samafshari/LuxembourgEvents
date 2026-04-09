@@ -1,0 +1,70 @@
+@inherits LayoutComponentBase
+
+<div class="terminal">
+    <header class="terminal-header">
+        <div class="header-left">
+            <span class="logo">▶ WHAT'S UP!</span>
+            <span class="logo-suffix">LUXEMBOURG</span>
+        </div>
+        <div class="header-center">
+            <span class="header-domain">whatsup.lu</span>
+            <span class="header-separator">│</span>
+            <span class="header-tagline">YOUR LUXEMBOURG TERMINAL</span>
+        </div>
+        <div class="header-right">
+            <span class="header-clock" id="clock">@DateTime.Now.ToString("HH:mm:ss")</span>
+            <span class="header-separator">│</span>
+            <span class="header-date">@DateTime.Now.ToString("dd MMM yyyy").ToUpper()</span>
+        </div>
+    </header>
+
+    <nav class="terminal-nav">
+        <NavLink class="nav-item" href="" Match="NavLinkMatch.All">
+            <span class="nav-key">F1</span> DASHBOARD
+        </NavLink>
+        <NavLink class="nav-item" href="events">
+            <span class="nav-key">F2</span> EVENTS
+        </NavLink>
+        <NavLink class="nav-item" href="transport">
+            <span class="nav-key">F3</span> TRANSPORT
+        </NavLink>
+        <NavLink class="nav-item" href="weather">
+            <span class="nav-key">F4</span> WEATHER
+        </NavLink>
+        <NavLink class="nav-item" href="fuel">
+            <span class="nav-key">F5</span> FUEL
+        </NavLink>
+        <NavLink class="nav-item" href="parking">
+            <span class="nav-key">F6</span> PARKING
+        </NavLink>
+        <NavLink class="nav-item" href="veloh">
+            <span class="nav-key">F7</span> VÉLOH
+        </NavLink>
+        <NavLink class="nav-item" href="air">
+            <span class="nav-key">F8</span> AIR
+        </NavLink>
+        <NavLink class="nav-item" href="rivers">
+            <span class="nav-key">F9</span> RIVERS
+        </NavLink>
+        <NavLink class="nav-item" href="pharmacies">
+            <span class="nav-key">F10</span> PHARMA
+        </NavLink>
+        <NavLink class="nav-item" href="news">
+            <span class="nav-key">F11</span> NEWS
+        </NavLink>
+        <NavLink class="nav-item" href="currency">
+            <span class="nav-key">F12</span> FX
+        </NavLink>
+    </nav>
+
+    <main class="terminal-body">
+        @Body
+    </main>
+
+    <footer class="terminal-footer">
+        <span class="footer-status">● CONNECTED</span>
+        <span class="footer-info">OPEN DATA POWERED</span>
+        <span class="footer-info">data.public.lu │ mobiliteit.lu │ meteolux.lu</span>
+        <span class="footer-copy">© @DateTime.Now.Year What's Up! Luxembourg</span>
+    </footer>
+</div>

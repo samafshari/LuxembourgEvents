@@ -1,0 +1,69 @@
+@using WhatsUpLuxembourg.Modules.BikeSharing
+@inject BikeSharingService BikeSharingService
+
+<div class="module-panel">
+    <div class="module-header">
+        <span class="module-title"><span class="icon">🚲</span> Véloh!</span>
+        @if (_stations.Count > 0)
+        {
+            var totalBikes = _stations.Sum(s => s.AvailableBikes);
+            <span class="module-badge">@totalBikes BIKES</span>
+        }
+    </div>
+    <div class="module-body">
+        @if (_loading)
+        {
+            <div class="module-loading">
+                <span class="loading-spinner"></span> Loading stations...
+            </div>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>STATION</th>
+                        <th style="text-align: center;">BIKES</th>
+                        <th style="text-align: center;">DOCKS</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var station in _stations)
+                    {
+                        <tr>
+                            <td style="font-size: var(--font-size-xs);">@station.Name</td>
+                            <td style="text-align: center; color: @(station.AvailableBikes == 0 ? "var(--accent-red)" : "var(--accent-green)"); font-weight: 600;">
+                                @station.AvailableBikes
+                            </td>
+                            <td style="text-align: center; color: @(station.AvailableDocks == 0 ? "var(--accent-red)" : "var(--text-secondary)");">
+                                @station.AvailableDocks
+                            </td>
+                            <td>
+                                @if (station.IsOpen)
+                                {
+                                    <span class="status-dot green"></span><span style="font-size: var(--font-size-xs);">OPEN</span>
+                                }
+                                else
+                                {
+                                    <span class="status-dot red"></span><span style="font-size: var(--font-size-xs);">CLOSED</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@code {
+    private List<BikeStation> _stations = new();
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _stations = await BikeSharingService.GetStationsAsync();
+        _loading = false;
+    }
+}

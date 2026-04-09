@@ -1,0 +1,11 @@
+@page "/weather"
+@using WhatsUpLuxembourg.Modules.Weather
+@using WhatsUpLuxembourg.Modules.AirQuality
+
+<h1 class="page-title">Weather & Air Quality</h1>
+<p class="page-subtitle">Current conditions and forecast for Luxembourg via Open-Meteo</p>
+
+<div class="dashboard-grid-2">
+    <WeatherModule />
+    <AirQualityModule />
+</div>

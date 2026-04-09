@@ -1,0 +1,55 @@
+@using WhatsUpLuxembourg.Modules.News
+@inject NewsService NewsService
+
+<div class="module-panel @(FullWidth ? "span-2" : "")">
+    <div class="module-header">
+        <span class="module-title"><span class="icon">📰</span> News</span>
+        <span class="module-badge info">RSS</span>
+    </div>
+    <div class="module-body">
+        @if (_loading)
+        {
+            <div class="module-loading">
+                <span class="loading-spinner"></span> Loading news...
+            </div>
+        }
+        else
+        {
+            @foreach (var item in _news)
+            {
+                <div class="data-row" style="flex-direction: column; align-items: flex-start; gap: 0.125rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; width: 100%;">
+                        <span style="font-size: var(--font-size-xs); color: var(--accent-amber); flex-shrink: 0;">@item.Source</span>
+                        <span style="font-size: var(--font-size-xs); color: var(--text-muted);">@FormatAge(item.Published)</span>
+                        <span style="font-size: var(--font-size-xs); color: var(--accent-cyan); margin-left: auto;">@item.Category.ToUpper()</span>
+                    </div>
+                    <div style="color: var(--text-bright); font-size: var(--font-size-sm);">
+                        @item.Title
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool FullWidth { get; set; }
+    [Parameter] public int Limit { get; set; } = 12;
+
+    private List<NewsItem> _news = new();
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _news = await NewsService.GetLatestNewsAsync(Limit);
+        _loading = false;
+    }
+
+    private static string FormatAge(DateTime published)
+    {
+        var age = DateTime.Now - published;
+        if (age.TotalMinutes < 60) return $"{(int)age.TotalMinutes}m ago";
+        if (age.TotalHours < 24) return $"{(int)age.TotalHours}h ago";
+        return $"{(int)age.TotalDays}d ago";
+    }
+}

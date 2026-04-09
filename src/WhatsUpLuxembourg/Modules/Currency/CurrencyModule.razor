@@ -1,0 +1,65 @@
+@using WhatsUpLuxembourg.Modules.Currency
+@inject CurrencyService CurrencyService
+
+<div class="module-panel @(FullWidth ? "span-2" : "")">
+    <div class="module-header">
+        <span class="module-title"><span class="icon">💱</span> EUR Exchange Rates</span>
+        <span class="module-badge info">ECB</span>
+    </div>
+    <div class="module-body">
+        @if (_loading)
+        {
+            <div class="module-loading">
+                <span class="loading-spinner"></span> Loading rates...
+            </div>
+        }
+        else
+        {
+            <div style="font-size: var(--font-size-xs); color: var(--text-muted); margin-bottom: 0.375rem;">
+                BASE: EUR │ SOURCE: EUROPEAN CENTRAL BANK
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>CCY</th>
+                        <th>NAME</th>
+                        <th style="text-align: right;">RATE</th>
+                        <th style="text-align: right;">CHG</th>
+                        <th style="text-align: right;">%</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var rate in _rates)
+                    {
+                        <tr>
+                            <td style="color: var(--accent-amber); font-weight: 600;">@rate.Code</td>
+                            <td style="color: var(--text-secondary); font-size: var(--font-size-xs);">@rate.Currency</td>
+                            <td style="text-align: right; color: var(--text-bright); font-weight: 500;">
+                                @rate.Rate.ToString(rate.Rate > 100 ? "F2" : "F4")
+                            </td>
+                            <td style="text-align: right; color: @(rate.Change > 0 ? "var(--accent-green)" : rate.Change < 0 ? "var(--accent-red)" : "var(--text-muted)");">
+                                @(rate.Change >= 0 ? "+" : "")@rate.Change.ToString(Math.Abs(rate.Change) > 1 ? "F2" : "F4")
+                            </td>
+                            <td style="text-align: right; color: @(rate.ChangePercent > 0 ? "var(--accent-green)" : rate.ChangePercent < 0 ? "var(--accent-red)" : "var(--text-muted)");">
+                                @(rate.ChangePercent >= 0 ? "+" : "")@rate.ChangePercent.ToString("F2")%
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool FullWidth { get; set; }
+
+    private List<ExchangeRate> _rates = new();
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _rates = await CurrencyService.GetRatesAsync();
+        _loading = false;
+    }
+}

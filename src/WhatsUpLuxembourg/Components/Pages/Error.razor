@@ -1,0 +1,33 @@
+@page "/Error"
+@using System.Diagnostics
+
+<h1 class="page-title">Error</h1>
+<p class="page-subtitle">An error occurred while processing your request.</p>
+
+<div class="module-panel">
+    <div class="module-header">
+        <span class="module-title"><span class="icon">⚠️</span> Error Details</span>
+    </div>
+    <div class="module-body">
+        @if (ShowRequestId)
+        {
+            <div class="data-row">
+                <span class="data-label">Request ID</span>
+                <span class="data-value">@RequestId</span>
+            </div>
+        }
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">
+            Refresh the page or navigate back to the dashboard.
+        </p>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

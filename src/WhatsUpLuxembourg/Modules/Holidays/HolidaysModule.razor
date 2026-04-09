@@ -1,0 +1,81 @@
+@using WhatsUpLuxembourg.Modules.Holidays
+@inject HolidaysService HolidaysService
+
+<div class="module-panel">
+    <div class="module-header">
+        <span class="module-title"><span class="icon">🇱🇺</span> Holidays</span>
+        @if (_nextHoliday != null)
+        {
+            <span class="module-badge warn">@_nextHoliday.DaysUntil DAYS</span>
+        }
+    </div>
+    <div class="module-body">
+        @if (_nextHoliday != null)
+        {
+            <div style="text-align: center; padding: 0.375rem; margin-bottom: 0.375rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius);">
+                <div style="font-size: var(--font-size-xs); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em;">NEXT HOLIDAY</div>
+                <div style="font-size: var(--font-size-lg); font-weight: 700; color: var(--accent-amber);">@_nextHoliday.Name</div>
+                <div style="font-size: var(--font-size-sm); color: var(--accent-cyan);">@_nextHoliday.Date.ToString("dddd, dd MMMM yyyy")</div>
+                <div style="font-size: var(--font-size-xs); color: var(--text-muted);">@_nextHoliday.NameFr │ @_nextHoliday.NameDe</div>
+            </div>
+        }
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>DATE</th>
+                    <th>HOLIDAY</th>
+                    <th style="text-align: right;">IN</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var h in _holidays)
+                {
+                    <tr style="@(h.IsPast ? "opacity: 0.4;" : "") @(h.IsToday ? "background: rgba(245, 158, 11, 0.08);" : "")">
+                        <td style="color: var(--accent-cyan);">@h.Date.ToString("dd MMM")</td>
+                        <td style="color: @(h.IsToday ? "var(--accent-amber)" : "var(--text-bright)");">
+                            @h.Name
+                        </td>
+                        <td style="text-align: right; color: @(h.IsPast ? "var(--text-muted)" : h.DaysUntil == 0 ? "var(--accent-green)" : "var(--text-secondary)");">
+                            @if (h.IsToday)
+                            {
+                                <span>TODAY</span>
+                            }
+                            else if (h.IsPast)
+                            {
+                                <span>PASSED</span>
+                            }
+                            else
+                            {
+                                <span>@h.DaysUntil d</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (_schoolHolidays.Any(s => s.IsActive))
+        {
+            <div style="margin-top: 0.5rem; padding: 0.375rem; background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: var(--radius);">
+                <span style="color: var(--accent-purple); font-size: var(--font-size-xs); font-weight: 600;">
+                    SCHOOL HOLIDAY: @_schoolHolidays.First(s => s.IsActive).Name
+                </span>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<PublicHoliday> _holidays = new();
+    private List<SchoolHoliday> _schoolHolidays = new();
+    private PublicHoliday? _nextHoliday;
+
+    protected override void OnInitialized()
+    {
+        var year = DateTime.Today.Year;
+        _holidays = HolidaysService.GetPublicHolidays(year);
+        _schoolHolidays = HolidaysService.GetSchoolHolidays(year);
+        _nextHoliday = HolidaysService.GetNextHoliday();
+    }
+}

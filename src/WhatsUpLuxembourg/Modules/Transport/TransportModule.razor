@@ -1,0 +1,66 @@
+@using WhatsUpLuxembourg.Modules.Transport
+@inject TransportService TransportService
+
+<div class="module-panel @(FullWidth ? "span-2" : "")">
+    <div class="module-header">
+        <span class="module-title"><span class="icon">🚆</span> Public Transport</span>
+        <span class="module-badge">LIVE</span>
+    </div>
+    <div class="module-body">
+        @if (_loading)
+        {
+            <div class="module-loading">
+                <span class="loading-spinner"></span> Fetching departures...
+            </div>
+        }
+        else
+        {
+            <div style="margin-bottom: 0.375rem; color: var(--text-muted); font-size: var(--font-size-xs);">
+                DEPARTURES FROM: <span style="color: var(--accent-cyan);">@_stopName</span>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>TIME</th>
+                        <th>LINE</th>
+                        <th>DIRECTION</th>
+                        <th>TYPE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var dep in _departures)
+                    {
+                        <tr>
+                            <td style="color: var(--accent-green); font-weight: 600;">@dep.DepartureTime</td>
+                            <td style="color: var(--accent-amber);">@dep.Line</td>
+                            <td>@dep.Direction</td>
+                            <td style="color: @GetProductColor(dep.Product);">@dep.Product</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool FullWidth { get; set; }
+
+    private List<Departure> _departures = new();
+    private bool _loading = true;
+    private string _stopName = "Luxembourg, Gare Centrale";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _departures = await TransportService.GetDeparturesAsync(_stopName);
+        _loading = false;
+    }
+
+    private static string GetProductColor(string product) => product switch
+    {
+        "Train" => "var(--accent-cyan)",
+        "Tram" => "var(--accent-purple)",
+        "Bus" => "var(--accent-blue)",
+        _ => "var(--text-secondary)"
+    };
+}

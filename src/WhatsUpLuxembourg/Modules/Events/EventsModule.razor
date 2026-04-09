@@ -1,0 +1,65 @@
+@using WhatsUpLuxembourg.Modules.Events
+@inject EventService EventService
+
+<div class="module-panel @(FullWidth ? "span-2" : "")">
+    <div class="module-header">
+        <span class="module-title"><span class="icon">📅</span> Events</span>
+        @if (_totalCount > 0)
+        {
+            <span class="module-badge info">@_totalCount.ToString("N0")</span>
+        }
+    </div>
+    <div class="module-body">
+        @if (_loading)
+        {
+            <div class="module-loading">
+                <span class="loading-spinner"></span> Loading events...
+            </div>
+        }
+        else if (_events.Count == 0)
+        {
+            <div class="module-empty">No events found</div>
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>DATE</th>
+                        <th>EVENT</th>
+                        <th>VENUE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var evt in _events)
+                    {
+                        <tr>
+                            <td style="color: var(--accent-cyan);">@evt.StartDate.ToString("dd MMM HH:mm")</td>
+                            <td style="color: var(--text-bright);">@Truncate(evt.Title, 45)</td>
+                            <td>@Truncate(evt.Address, 30)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool FullWidth { get; set; }
+    [Parameter] public int Limit { get; set; } = 15;
+
+    private List<LuxEvent> _events = new();
+    private int _totalCount;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _events = await EventService.GetEventsAsync(Limit);
+        _totalCount = await EventService.GetTotalCountAsync();
+        _loading = false;
+    }
+
+    private static string Truncate(string s, int max) =>
+        s.Length <= max ? s : s[..(max - 1)] + "…";
+}

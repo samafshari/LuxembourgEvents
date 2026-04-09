@@ -1,0 +1,57 @@
+@using WhatsUpLuxembourg.Modules.FuelPrices
+@inject FuelPricesService FuelPricesService
+
+<div class="module-panel">
+    <div class="module-header">
+        <span class="module-title"><span class="icon">⛽</span> Fuel Prices</span>
+        <span class="module-badge warn">MAX PRICES</span>
+    </div>
+    <div class="module-body">
+        @if (_loading)
+        {
+            <div class="module-loading">
+                <span class="loading-spinner"></span> Loading fuel prices...
+            </div>
+        }
+        else
+        {
+            <div style="font-size: var(--font-size-xs); color: var(--text-muted); margin-bottom: 0.375rem;">
+                GOVERNMENT MAX PRICES │ EFFECTIVE @DateTime.Today.ToString("dd MMM yyyy").ToUpper()
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>FUEL TYPE</th>
+                        <th style="text-align: right;">PRICE</th>
+                        <th style="text-align: right;">CHG</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fuel in _prices)
+                    {
+                        <tr>
+                            <td>@fuel.FuelType</td>
+                            <td style="text-align: right; color: var(--accent-amber); font-weight: 600;">
+                                €@fuel.Price.ToString("F3")
+                            </td>
+                            <td style="text-align: right; color: @(fuel.Change < 0 ? "var(--accent-green)" : fuel.Change > 0 ? "var(--accent-red)" : "var(--text-muted)");">
+                                @(fuel.Change >= 0 ? "+" : "")@fuel.Change.ToString("F3")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@code {
+    private List<FuelPrice> _prices = new();
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _prices = await FuelPricesService.GetMaxPricesAsync();
+        _loading = false;
+    }
+}

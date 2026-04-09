@@ -1,0 +1,93 @@
+@using WhatsUpLuxembourg.Modules.Weather
+@inject WeatherService WeatherService
+
+<div class="module-panel">
+    <div class="module-header">
+        <span class="module-title"><span class="icon">🌤️</span> Weather</span>
+        <span class="module-badge">LUXEMBOURG</span>
+    </div>
+    <div class="module-body">
+        @if (_loading)
+        {
+            <div class="module-loading">
+                <span class="loading-spinner"></span> Loading weather...
+            </div>
+        }
+        else if (_weather != null)
+        {
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                <span style="font-size: 2rem;">@_weather.Icon</span>
+                <div>
+                    <div style="font-size: var(--font-size-xl); font-weight: 700; color: var(--accent-amber);">
+                        @_weather.Temperature.ToString("F1")°C
+                    </div>
+                    <div style="font-size: var(--font-size-xs); color: var(--text-muted);">
+                        @_weather.Condition
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Feels like</span>
+                <span class="data-value">@_weather.FeelsLike.ToString("F1")°C</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Humidity</span>
+                <span class="data-value">@_weather.Humidity%</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Wind</span>
+                <span class="data-value">@_weather.WindSpeed km/h @_weather.WindDirection</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Pressure</span>
+                <span class="data-value">@_weather.Pressure.ToString("F0") hPa</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Sunrise / Sunset</span>
+                <span class="data-value cyan">@_weather.Sunrise.ToString("HH:mm") / @_weather.Sunset.ToString("HH:mm")</span>
+            </div>
+
+            @if (_weather.Forecast.Count > 0)
+            {
+                <div style="margin-top: 0.5rem; font-size: var(--font-size-xs); color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;">
+                    7-DAY FORECAST
+                </div>
+                <table class="data-table" style="margin-top: 0.25rem;">
+                    <thead>
+                        <tr>
+                            <th>DAY</th>
+                            <th></th>
+                            <th>HIGH</th>
+                            <th>LOW</th>
+                            <th>RAIN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var day in _weather.Forecast)
+                        {
+                            <tr>
+                                <td style="color: var(--text-secondary);">@day.Date.ToString("ddd")</td>
+                                <td>@day.Icon</td>
+                                <td style="color: var(--accent-amber);">@day.TempHigh.ToString("F0")°</td>
+                                <td style="color: var(--accent-blue);">@day.TempLow.ToString("F0")°</td>
+                                <td style="color: @(day.PrecipChance > 50 ? "var(--accent-blue)" : "var(--text-muted)");">@day.PrecipChance%</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    private WeatherData? _weather;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _weather = await WeatherService.GetCurrentWeatherAsync();
+        _loading = false;
+    }
+}

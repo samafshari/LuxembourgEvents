@@ -1,0 +1,83 @@
+@page "/"
+@using WhatsUpLuxembourg.Modules.Events
+@using WhatsUpLuxembourg.Modules.Transport
+@using WhatsUpLuxembourg.Modules.Weather
+@using WhatsUpLuxembourg.Modules.AirQuality
+@using WhatsUpLuxembourg.Modules.FuelPrices
+@using WhatsUpLuxembourg.Modules.Parking
+@using WhatsUpLuxembourg.Modules.BikeSharing
+@using WhatsUpLuxembourg.Modules.Pharmacies
+@using WhatsUpLuxembourg.Modules.RiverLevels
+@using WhatsUpLuxembourg.Modules.News
+@using WhatsUpLuxembourg.Modules.Currency
+@using WhatsUpLuxembourg.Modules.Holidays
+@inject HolidaysService HolidaysService
+
+<div class="ticker-bar">
+    <div class="ticker-item">
+        <span class="ticker-label">NEXT HOLIDAY</span>
+        <span class="ticker-value" style="color: var(--accent-amber);">
+            @if (_nextHoliday != null)
+            {
+                @_nextHoliday.Name @(" — ") @_nextHoliday.DaysUntil @("d")
+            }
+        </span>
+    </div>
+    <div class="ticker-item">
+        <span class="ticker-label">TRANSPORT</span>
+        <span class="ticker-value" style="color: var(--accent-green);">FREE PUBLIC TRANSPORT</span>
+    </div>
+    <div class="ticker-item">
+        <span class="ticker-label">COUNTRY</span>
+        <span class="ticker-value" style="color: var(--accent-cyan);">LUXEMBOURG 🇱🇺</span>
+    </div>
+    <div class="ticker-item">
+        <span class="ticker-label">AREA</span>
+        <span class="ticker-value">2,586 km²</span>
+    </div>
+    <div class="ticker-item">
+        <span class="ticker-label">POPULATION</span>
+        <span class="ticker-value">672,050</span>
+    </div>
+    <div class="ticker-item">
+        <span class="ticker-label">LANGUAGES</span>
+        <span class="ticker-value">LB / FR / DE</span>
+    </div>
+    <div class="ticker-item">
+        <span class="ticker-label">EMERGENCY</span>
+        <span class="ticker-value" style="color: var(--accent-red);">112</span>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Row 1: Core info -->
+    <WeatherModule />
+    <TransportModule />
+    <AirQualityModule />
+
+    <!-- Row 2: Transport & Mobility -->
+    <ParkingModule />
+    <BikeSharingModule />
+    <FuelPricesModule />
+
+    <!-- Row 3: Data & Events -->
+    <EventsModule FullWidth="true" />
+    <HolidaysModule />
+
+    <!-- Row 4: More data -->
+    <NewsModule FullWidth="true" />
+    <CurrencyModule />
+
+    <!-- Row 5: Safety & Environment -->
+    <RiverLevelsModule />
+    <PharmaciesModule />
+</div>
+
+@code {
+    private WhatsUpLuxembourg.Modules.Holidays.PublicHoliday? _nextHoliday;
+
+    protected override void OnInitialized()
+    {
+        _nextHoliday = HolidaysService.GetNextHoliday();
+    }
+}

@@ -1,0 +1,43 @@
+@page "/events"
+@using WhatsUpLuxembourg.Modules.Events
+@inject EventService EventService
+
+<h1 class="page-title">Events</h1>
+<p class="page-subtitle">Historical event data from Luxembourg and the Greater Region</p>
+
+<div style="margin-bottom: 0.75rem;">
+    <input type="text" @bind="_searchQuery" @bind:event="oninput" @onkeyup="Search"
+           placeholder="Search events..."
+           style="background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); padding: 0.375rem 0.625rem; font-family: var(--font-mono); font-size: var(--font-size-sm); width: 300px; border-radius: var(--radius);" />
+</div>
+
+<div class="stat-grid" style="margin-bottom: 0.75rem;">
+    <div class="stat-card">
+        <div class="stat-number">@_totalCount.ToString("N0")</div>
+        <div class="stat-label">Total Events</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">@_dateRange.Min.ToString("MMM yyyy")</div>
+        <div class="stat-label">From</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">@_dateRange.Max.ToString("MMM yyyy")</div>
+        <div class="stat-label">To</div>
+    </div>
+</div>
+
+<EventsModule FullWidth="true" Limit="50" />
+
+@code {
+    private string _searchQuery = "";
+    private int _totalCount;
+    private (DateTime Min, DateTime Max) _dateRange;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _totalCount = await EventService.GetTotalCountAsync();
+        _dateRange = await EventService.GetDateRangeAsync();
+    }
+
+    private Task Search() => Task.CompletedTask;
+}
