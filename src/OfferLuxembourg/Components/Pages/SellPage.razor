@@ -1,0 +1,75 @@
+@page "/sell"
+
+<h1 class="page-heading">Post a Listing</h1>
+<p class="page-sub">Sell items, rent property, or offer services to Luxembourg</p>
+
+<div class="post-form">
+    <div class="form-group">
+        <label>Title</label>
+        <input type="text" @bind="_title" placeholder="What are you selling?" class="form-input" />
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Category</label>
+            <select @bind="_category" class="form-input">
+                <option value="">Select...</option>
+                <option value="RealEstate">Real Estate</option>
+                <option value="Cars">Cars</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Furniture">Furniture</option>
+                <option value="Fashion">Fashion</option>
+                <option value="Sports">Sports</option>
+                <option value="HomeGarden">Home & Garden</option>
+                <option value="Services">Services</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Condition</label>
+            <select @bind="_condition" class="form-input">
+                <option value="New">New</option>
+                <option value="LikeNew">Like New</option>
+                <option value="Good">Good</option>
+                <option value="Fair">Fair</option>
+                <option value="ForParts">For Parts</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Price (€)</label>
+            <input type="number" @bind="_price" placeholder="0" class="form-input" />
+        </div>
+        <div class="form-group">
+            <label>Price Type</label>
+            <select @bind="_priceType" class="form-input">
+                <option value="Fixed">Fixed</option>
+                <option value="Negotiable">Negotiable</option>
+                <option value="Free">Free</option>
+                <option value="OnRequest">On Request</option>
+                <option value="PerMonth">Per Month (rentals)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>City</label>
+        <input type="text" @bind="_city" placeholder="Luxembourg City" class="form-input" />
+    </div>
+
+    <div class="form-group">
+        <label>Description</label>
+        <textarea @bind="_description" rows="6" class="form-input" placeholder="Describe your item..."></textarea>
+    </div>
+
+    <button class="submit-btn">Post Listing — Free</button>
+    <p class="form-note">Sign in to manage your listings and communicate with buyers.</p>
+</div>
+
+@code {
+    private string _title = "", _category = "", _condition = "Good", _priceType = "Fixed";
+    private string _city = "Luxembourg City", _description = "";
+    private decimal _price;
+}

@@ -43,6 +43,18 @@
     --radius: 2px;
 }
 
+/* ---- Ecosystem Nav (shared across all .lu services) ---- */
+.ecosystem-nav { display: flex; justify-content: space-between; align-items: center; padding: 0.2rem 0.75rem; background: #060a12; font-size: var(--font-size-xs); border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+.eco-services { display: flex; gap: 0.75rem; }
+.eco-link { color: var(--text-muted); text-decoration: none; padding: 0.2rem 0.4rem; border-radius: 2px; }
+.eco-link:hover { color: var(--text-bright); background: rgba(255,255,255,0.03); }
+.eco-link.active { color: var(--accent-amber); font-weight: 600; }
+.eco-icon { margin-right: 0.2rem; }
+.eco-name { }
+.eco-auth { display: flex; gap: 0.5rem; align-items: center; }
+.eco-user { color: var(--text-muted); }
+.eco-register { background: var(--accent-amber); color: #000 !important; border-radius: 2px; font-weight: 600; }
+
 /* ---- Reset ---- */
 *, *::before, *::after {
     box-sizing: border-box;

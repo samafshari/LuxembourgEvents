@@ -1,0 +1,47 @@
+@* Reusable listing card for marketplace items, jobs, restaurants *@
+
+<div class="listing-card @(Featured ? "featured" : "")">
+    @if (!string.IsNullOrEmpty(ImageUrl))
+    {
+        <div class="listing-image" style="background-image: url('@ImageUrl')"></div>
+    }
+    <div class="listing-content">
+        <div class="listing-meta">
+            @if (!string.IsNullOrEmpty(Category))
+            {
+                <span class="listing-category" style="--cat-color: @CategoryColor;">@Category</span>
+            }
+            @if (!string.IsNullOrEmpty(TimeAgo))
+            {
+                <span class="listing-time">@TimeAgo</span>
+            }
+        </div>
+        <h3 class="listing-title">@Title</h3>
+        @if (!string.IsNullOrEmpty(Subtitle))
+        {
+            <p class="listing-subtitle">@Subtitle</p>
+        }
+        <div class="listing-footer">
+            @if (!string.IsNullOrEmpty(Price))
+            {
+                <span class="listing-price">@Price</span>
+            }
+            @if (!string.IsNullOrEmpty(Location))
+            {
+                <span class="listing-location">📍 @Location</span>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? Price { get; set; }
+    [Parameter] public string? Location { get; set; }
+    [Parameter] public string? Category { get; set; }
+    [Parameter] public string CategoryColor { get; set; } = "var(--accent-blue)";
+    [Parameter] public string? ImageUrl { get; set; }
+    [Parameter] public string? TimeAgo { get; set; }
+    [Parameter] public bool Featured { get; set; }
+}

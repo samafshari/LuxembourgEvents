@@ -1,0 +1,145 @@
+@page "/"
+@inject JobService JobService
+
+<section class="hero">
+    <h1 class="hero-title">Find Your Next Role in Luxembourg</h1>
+    <p class="hero-sub">@_totalJobs open positions across finance, IT, EU institutions, and more</p>
+
+    <div class="search-bar">
+        <input type="text" @bind="_searchQuery" @bind:event="oninput" @onkeyup="HandleSearch"
+               placeholder="Job title, company, or keyword..."
+               class="search-input" />
+        <button class="search-btn" @onclick="HandleSearch">Search</button>
+    </div>
+
+    <div class="quick-filters">
+        @foreach (var cat in _categoryCounts.OrderByDescending(c => c.Value).Take(8))
+        {
+            <button class="filter-chip @(_selectedCategory == cat.Key ? "active" : "")"
+                    @onclick="() => FilterByCategory(cat.Key)">
+                @cat.Key <span class="chip-count">@cat.Value</span>
+            </button>
+        }
+    </div>
+</section>
+
+<section class="job-stats">
+    <div class="stat-item">
+        <span class="stat-num">@_totalJobs</span>
+        <span class="stat-lbl">Open Jobs</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-num">@_categoryCounts.Count</span>
+        <span class="stat-lbl">Categories</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-num">@_jobs.Count(j => j.Remote)</span>
+        <span class="stat-lbl">Remote</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-num">🇱🇺</span>
+        <span class="stat-lbl">Free Transport</span>
+    </div>
+</section>
+
+<section class="job-list">
+    @foreach (var job in _filteredJobs)
+    {
+        <div class="job-card">
+            <div class="job-card-header">
+                <div>
+                    <h3 class="job-title">@job.Title</h3>
+                    <span class="job-company">@job.Company</span>
+                </div>
+                <div class="job-meta-right">
+                    <span class="job-type @job.Type.ToString().ToLower()">@FormatJobType(job.Type)</span>
+                    @if (job.Remote)
+                    {
+                        <span class="job-remote">🌍 Remote</span>
+                    }
+                </div>
+            </div>
+
+            <p class="job-desc">@job.Description</p>
+
+            <div class="job-tags">
+                @foreach (var tag in job.Tags.Take(4))
+                {
+                    <span class="job-tag">@tag</span>
+                }
+                @if (job.Languages.Count > 0)
+                {
+                    <span class="job-lang">🗣️ @string.Join(", ", job.Languages)</span>
+                }
+            </div>
+
+            <div class="job-footer">
+                <div class="job-details">
+                    <span class="job-location">📍 @job.Location.City</span>
+                    @if (job.SalaryPublic && !string.IsNullOrEmpty(job.SalaryRange))
+                    {
+                        <span class="job-salary">💰 @job.SalaryRange</span>
+                    }
+                    <span class="job-posted">@FormatTimeAgo(job.PostedAt)</span>
+                </div>
+                <div class="job-actions">
+                    <span class="job-views">👁 @job.ViewCount</span>
+                    <span class="job-apps">📋 @job.ApplicationCount applicants</span>
+                    <button class="apply-btn">Apply Now</button>
+                </div>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    private List<JobListing> _jobs = new();
+    private List<JobListing> _filteredJobs = new();
+    private Dictionary<string, int> _categoryCounts = new();
+    private int _totalJobs;
+    private string _searchQuery = "";
+    private string? _selectedCategory;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _jobs = await JobService.GetAllAsync(1, 100);
+        _filteredJobs = _jobs;
+        _totalJobs = await JobService.GetCountAsync();
+        _categoryCounts = await JobService.GetCategoryCountsAsync();
+    }
+
+    private async Task HandleSearch()
+    {
+        _selectedCategory = null;
+        _filteredJobs = await JobService.SearchAsync(_searchQuery);
+    }
+
+    private async Task FilterByCategory(string category)
+    {
+        _selectedCategory = _selectedCategory == category ? null : category;
+        _filteredJobs = _selectedCategory != null
+            ? await JobService.SearchAsync("", category: _selectedCategory)
+            : _jobs;
+    }
+
+    private static string FormatJobType(JobType type) => type switch
+    {
+        JobType.FullTime => "Full-Time",
+        JobType.PartTime => "Part-Time",
+        JobType.Contract => "Contract",
+        JobType.Freelance => "Freelance",
+        JobType.Internship => "Internship",
+        JobType.Apprenticeship => "Apprenticeship",
+        JobType.StudentJob => "Student Job",
+        _ => type.ToString()
+    };
+
+    private static string FormatTimeAgo(DateTime dt)
+    {
+        var span = DateTime.UtcNow - dt;
+        if (span.TotalHours < 1) return "Just now";
+        if (span.TotalHours < 24) return $"{(int)span.TotalHours}h ago";
+        if (span.TotalDays < 7) return $"{(int)span.TotalDays}d ago";
+        return dt.ToString("dd MMM");
+    }
+}

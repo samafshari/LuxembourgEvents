@@ -1,0 +1,32 @@
+@inherits LayoutComponentBase
+
+<div class="appetite-app">
+    <EcosystemNav CurrentDomain="appetite.lu" />
+
+    <header class="app-header">
+        <div class="app-brand">
+            <a href="/" class="app-logo">
+                <span class="app-icon">🍽️</span>
+                <span class="app-name">Appetite<span class="app-tld">.lu</span></span>
+            </a>
+            <span class="app-tagline">Order & Pickup</span>
+        </div>
+        <nav class="app-nav">
+            <NavLink class="app-nav-link" href="" Match="NavLinkMatch.All">Restaurants</NavLink>
+            <NavLink class="app-nav-link" href="orders">My Orders</NavLink>
+        </nav>
+    </header>
+
+    <main class="app-main">
+        @Body
+    </main>
+
+    <footer class="app-footer">
+        <div class="footer-links">
+            <a href="https://whatsup.lu">What's Up!</a>
+            <a href="https://hire.lu">Hire.lu</a>
+            <a href="https://offer.lu">Offer.lu</a>
+        </div>
+        <span>© @DateTime.Now.Year Appetite.lu — Part of the Luxembourg.lu ecosystem</span>
+    </footer>
+</div>

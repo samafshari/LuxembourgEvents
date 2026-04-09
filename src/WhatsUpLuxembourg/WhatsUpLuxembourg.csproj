@@ -7,4 +7,10 @@
     <RootNamespace>WhatsUpLuxembourg</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Shared\Luxembourg.Platform\Luxembourg.Platform.csproj" />
+    <ProjectReference Include="..\Shared\Luxembourg.Auth\Luxembourg.Auth.csproj" />
+    <ProjectReference Include="..\Shared\Luxembourg.UI\Luxembourg.UI.csproj" />
+  </ItemGroup>
+
 </Project>

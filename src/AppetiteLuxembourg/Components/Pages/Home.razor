@@ -1,0 +1,105 @@
+@page "/"
+@inject RestaurantService RestaurantService
+
+<section class="hero">
+    <h1 class="hero-title">Order Food for Pickup</h1>
+    <p class="hero-sub">Skip the wait — order ahead from Luxembourg's best restaurants</p>
+
+    <div class="search-bar">
+        <input type="text" @bind="_query" @bind:event="oninput" @onkeyup="Search"
+               placeholder="Search restaurants or cuisine..."
+               class="search-input" />
+        <button class="search-btn" @onclick="Search">Search</button>
+    </div>
+
+    <div class="cuisine-filters">
+        @foreach (var cuisine in _cuisines)
+        {
+            <button class="cuisine-chip @(_selectedCuisine == cuisine ? "active" : "")"
+                    @onclick="() => FilterCuisine(cuisine)">
+                @CuisineIcon(cuisine) @cuisine
+            </button>
+        }
+    </div>
+</section>
+
+<section class="restaurant-grid">
+    @foreach (var r in _restaurants)
+    {
+        <a href="/restaurant/@r.Id" class="restaurant-card">
+            <div class="rest-header">
+                <div>
+                    <h3 class="rest-name">@r.Name</h3>
+                    <span class="rest-cuisine">@r.Cuisine</span>
+                </div>
+                <div class="rest-rating">
+                    <span class="stars">@("★".PadRight((int)Math.Round(r.Rating), '★'))</span>
+                    <span class="rating-num">@r.Rating.ToString("F1")</span>
+                    <span class="review-count">(@r.ReviewCount)</span>
+                </div>
+            </div>
+
+            <p class="rest-desc">@r.Description</p>
+
+            <div class="rest-tags">
+                @foreach (var tag in r.Tags.Take(3))
+                {
+                    <span class="rest-tag">@tag</span>
+                }
+            </div>
+
+            <div class="rest-footer">
+                <span class="rest-time">⏱️ @r.PrepTimeMinutes min</span>
+                <span class="rest-location">📍 @r.Location.City</span>
+                @if (r.MinOrder > 0)
+                {
+                    <span class="rest-min">Min. €@r.MinOrder.ToString("F0")</span>
+                }
+                <span class="rest-status @(r.IsOpen ? "open" : "closed")">
+                    @(r.IsOpen ? "● Open" : "● Closed")
+                </span>
+            </div>
+        </a>
+    }
+</section>
+
+@code {
+    private List<Restaurant> _restaurants = new();
+    private List<string> _cuisines = new();
+    private string _query = "";
+    private string? _selectedCuisine;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _restaurants = await RestaurantService.GetAllAsync();
+        _cuisines = await RestaurantService.GetCuisinesAsync();
+    }
+
+    private async Task Search()
+    {
+        _selectedCuisine = null;
+        if (string.IsNullOrWhiteSpace(_query))
+            _restaurants = await RestaurantService.GetAllAsync();
+        else
+            _restaurants = await RestaurantService.SearchAsync(_query);
+    }
+
+    private async Task FilterCuisine(string cuisine)
+    {
+        _selectedCuisine = _selectedCuisine == cuisine ? null : cuisine;
+        _restaurants = await RestaurantService.GetAllAsync(cuisine: _selectedCuisine);
+    }
+
+    private static string CuisineIcon(string cuisine) => cuisine switch
+    {
+        "Italian" => "🇮🇹",
+        "French" => "🇫🇷",
+        "Japanese" => "🇯🇵",
+        "Thai" => "🇹🇭",
+        "Pizza" => "🍕",
+        "Healthy" => "🥗",
+        "Brunch" => "🥞",
+        "Luxembourgish" => "🇱🇺",
+        _ => "🍽️"
+    };
+}

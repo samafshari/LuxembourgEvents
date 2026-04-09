@@ -11,6 +11,7 @@ using WhatsUpLuxembourg.Modules.News;
 using WhatsUpLuxembourg.Modules.Currency;
 using WhatsUpLuxembourg.Modules.Holidays;
 using WhatsUpLuxembourg.Components;
+using Luxembourg.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddHttpClient();
+builder.Services.AddLuxembourgAuth();
 
 // Register module services
 builder.Services.AddSingleton<EventService>();
@@ -44,6 +46,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAntiforgery();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

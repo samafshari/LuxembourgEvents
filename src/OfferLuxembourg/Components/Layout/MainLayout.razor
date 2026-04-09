@@ -1,0 +1,34 @@
+@inherits LayoutComponentBase
+
+<div class="offer-app">
+    <EcosystemNav CurrentDomain="offer.lu" />
+
+    <header class="offer-header">
+        <div class="offer-brand">
+            <a href="/" class="offer-logo">
+                <span class="offer-icon">🏷️</span>
+                <span class="offer-name">Offer<span class="offer-tld">.lu</span></span>
+            </a>
+            <span class="offer-tagline">Luxembourg Marketplace</span>
+        </div>
+        <nav class="offer-nav">
+            <NavLink class="offer-nav-link" href="" Match="NavLinkMatch.All">Browse</NavLink>
+            <NavLink class="offer-nav-link" href="real-estate">Real Estate</NavLink>
+            <NavLink class="offer-nav-link" href="cars">Cars</NavLink>
+            <NavLink class="offer-nav-link" href="sell">Sell</NavLink>
+        </nav>
+    </header>
+
+    <main class="offer-main">
+        @Body
+    </main>
+
+    <footer class="offer-footer">
+        <div class="footer-links">
+            <a href="https://whatsup.lu">What's Up!</a>
+            <a href="https://hire.lu">Hire.lu</a>
+            <a href="https://appetite.lu">Appetite.lu</a>
+        </div>
+        <span>© @DateTime.Now.Year Offer.lu — Part of the Luxembourg.lu ecosystem</span>
+    </footer>
+</div>

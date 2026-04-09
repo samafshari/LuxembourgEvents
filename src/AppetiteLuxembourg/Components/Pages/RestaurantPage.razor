@@ -1,0 +1,109 @@
+@page "/restaurant/{Id}"
+@inject RestaurantService RestaurantService
+
+@if (_restaurant == null)
+{
+    <div class="loading">Loading restaurant...</div>
+}
+else
+{
+    <div class="rest-detail-header">
+        <div>
+            <h1 class="page-heading">@_restaurant.Name</h1>
+            <p class="page-sub">@_restaurant.Cuisine — @_restaurant.Description</p>
+            <div class="rest-meta">
+                <span>★ @_restaurant.Rating.ToString("F1") (@_restaurant.ReviewCount reviews)</span>
+                <span>⏱️ ~@_restaurant.PrepTimeMinutes min</span>
+                <span>📍 @_restaurant.Location.FullAddress</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-and-cart">
+        <div class="menu-section">
+            @foreach (var category in _restaurant.Menu)
+            {
+                <div class="menu-category">
+                    <h2 class="menu-cat-title">@category.Name</h2>
+                    @foreach (var item in category.Items)
+                    {
+                        <div class="menu-item" @onclick="() => AddToCart(item)">
+                            <div class="menu-item-info">
+                                <div class="menu-item-name">
+                                    @item.Name
+                                    @if (item.IsPopular) { <span class="badge popular">Popular</span> }
+                                    @if (item.IsVegetarian) { <span class="badge veg">V</span> }
+                                    @if (item.IsVegan) { <span class="badge vegan">VG</span> }
+                                    @if (item.IsSpicy) { <span class="badge spicy">🌶️</span> }
+                                </div>
+                                @if (!string.IsNullOrEmpty(item.Description))
+                                {
+                                    <div class="menu-item-desc">@item.Description</div>
+                                }
+                            </div>
+                            <div class="menu-item-price">€@item.Price.ToString("F2")</div>
+                            <button class="add-btn">+</button>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="cart-section">
+            <div class="cart-panel">
+                <h3 class="cart-title">Your Order</h3>
+                @if (_cart.Count == 0)
+                {
+                    <p class="cart-empty">Add items from the menu</p>
+                }
+                else
+                {
+                    @foreach (var item in _cart)
+                    {
+                        <div class="cart-item">
+                            <span class="cart-qty">@item.Quantity×</span>
+                            <span class="cart-name">@item.Name</span>
+                            <span class="cart-price">€@((item.Price * item.Quantity).ToString("F2"))</span>
+                        </div>
+                    }
+                    <div class="cart-total">
+                        <span>Total</span>
+                        <span>€@_cart.Sum(i => i.Price * i.Quantity).ToString("F2")</span>
+                    </div>
+                    <button class="checkout-btn">Order for Pickup</button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private Restaurant? _restaurant;
+    private List<OrderItem> _cart = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _restaurant = await RestaurantService.GetByIdAsync(Id);
+    }
+
+    private void AddToCart(MenuItem item)
+    {
+        var existing = _cart.FirstOrDefault(c => c.MenuItemId == item.Id);
+        if (existing != null)
+        {
+            existing.Quantity++;
+        }
+        else
+        {
+            _cart.Add(new OrderItem
+            {
+                MenuItemId = item.Id,
+                Name = item.Name,
+                Price = item.Price,
+                Quantity = 1
+            });
+        }
+    }
+}

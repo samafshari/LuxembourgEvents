@@ -1,0 +1,118 @@
+/* ============================================
+   OFFER.LU — Luxembourg Marketplace
+   ============================================ */
+
+:root {
+    --bg: #0f172a;
+    --bg-card: #1e293b;
+    --bg-hover: #334155;
+    --border: #334155;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-bright: #f8fafc;
+    --green: #10b981;
+    --green-dim: #064e3b;
+    --blue: #3b82f6;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #8b5cf6;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --radius: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.6; }
+
+/* Ecosystem Nav (same as hire.lu) */
+.ecosystem-nav { display: flex; justify-content: space-between; align-items: center; padding: 0.25rem 1rem; background: #0a0f1a; font-size: 0.7rem; border-bottom: 1px solid var(--border); }
+.eco-services { display: flex; gap: 0.75rem; }
+.eco-link { color: var(--text-dim); text-decoration: none; padding: 0.25rem 0.5rem; border-radius: 4px; }
+.eco-link:hover { color: var(--text-bright); background: var(--bg-hover); }
+.eco-link.active { color: var(--green); font-weight: 600; }
+.eco-icon { margin-right: 0.25rem; }
+.eco-auth { display: flex; gap: 0.5rem; align-items: center; }
+.eco-register { background: var(--green); color: white !important; border-radius: 4px; }
+
+/* Header */
+.offer-header { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1.5rem; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+.offer-brand { display: flex; align-items: center; gap: 0.75rem; }
+.offer-logo { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+.offer-icon { font-size: 1.5rem; }
+.offer-name { font-size: 1.25rem; font-weight: 700; color: var(--green); }
+.offer-tld { color: var(--text-dim); font-weight: 400; }
+.offer-tagline { color: var(--text-dim); font-size: 0.8rem; }
+.offer-nav { display: flex; gap: 0.25rem; }
+.offer-nav-link { padding: 0.5rem 0.75rem; color: var(--text-dim); text-decoration: none; border-radius: 6px; font-size: 0.85rem; font-weight: 500; }
+.offer-nav-link:hover { color: var(--text-bright); background: var(--bg-hover); }
+.offer-nav-link.active { color: var(--green); background: var(--green-dim); }
+
+.offer-app { display: flex; flex-direction: column; min-height: 100vh; }
+.offer-main { flex: 1; max-width: 960px; margin: 0 auto; width: 100%; padding: 1.5rem; }
+
+/* Hero */
+.hero { text-align: center; padding: 2rem 0; }
+.hero-title { font-size: 2rem; font-weight: 700; color: var(--text-bright); margin-bottom: 0.5rem; }
+.hero-sub { color: var(--text-dim); margin-bottom: 1.5rem; }
+.search-bar { display: flex; max-width: 600px; margin: 0 auto 1.5rem; }
+.search-input { flex: 1; padding: 0.75rem 1rem; background: var(--bg-card); border: 1px solid var(--border); color: var(--text); font-family: var(--font); font-size: 0.95rem; border-radius: var(--radius) 0 0 var(--radius); outline: none; }
+.search-input:focus { border-color: var(--green); }
+.search-btn { padding: 0.75rem 1.5rem; background: var(--green); color: white; border: none; font-family: var(--font); font-weight: 600; cursor: pointer; border-radius: 0 var(--radius) var(--radius) 0; }
+
+/* Category Grid */
+.category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.5rem; margin-bottom: 1.5rem; }
+.cat-card { display: flex; flex-direction: column; align-items: center; padding: 0.75rem 0.5rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; font-family: var(--font); color: var(--text); }
+.cat-card:hover { border-color: var(--green); }
+.cat-card.active { border-color: var(--green); background: var(--green-dim); }
+.cat-icon { font-size: 1.5rem; margin-bottom: 0.25rem; }
+.cat-name { font-size: 0.7rem; font-weight: 500; }
+.cat-count { font-size: 0.65rem; color: var(--text-dim); }
+
+/* Listings */
+.listings { display: flex; flex-direction: column; gap: 0.75rem; }
+.listing-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; transition: border-color 0.15s; }
+.listing-card:hover { border-color: var(--green); }
+.listing-card.featured { border-color: var(--amber); border-width: 2px; }
+
+.listing-top { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.375rem; font-size: 0.75rem; }
+.listing-cat { color: var(--text-dim); }
+.listing-featured-badge { background: rgba(245, 158, 11, 0.15); color: var(--amber); padding: 0.1rem 0.4rem; border-radius: 3px; font-size: 0.65rem; font-weight: 600; }
+.listing-time { color: var(--text-dim); margin-left: auto; }
+
+.listing-title { font-size: 1.05rem; font-weight: 600; color: var(--text-bright); margin-bottom: 0.25rem; }
+.listing-desc { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 0.5rem; }
+
+.listing-specs { display: flex; gap: 1rem; font-size: 0.8rem; color: var(--text-dim); margin-bottom: 0.5rem; }
+
+.listing-bottom { display: flex; align-items: center; gap: 1rem; font-size: 0.8rem; }
+.listing-price { font-weight: 700; color: var(--green); font-size: 1rem; }
+.listing-price.free { color: var(--amber); }
+.listing-location { color: var(--text-dim); }
+.listing-seller { color: var(--text-dim); }
+.listing-views { color: var(--text-dim); margin-left: auto; }
+
+/* Post Form */
+.page-heading { font-size: 1.5rem; font-weight: 700; color: var(--text-bright); margin-bottom: 0.25rem; }
+.page-sub { color: var(--text-dim); margin-bottom: 1.5rem; }
+.post-form { max-width: 640px; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-dim); margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.form-input { width: 100%; padding: 0.6rem 0.75rem; background: var(--bg-card); border: 1px solid var(--border); color: var(--text); font-family: var(--font); font-size: 0.9rem; border-radius: 6px; outline: none; }
+.form-input:focus { border-color: var(--green); }
+textarea.form-input { resize: vertical; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.submit-btn { padding: 0.75rem 2rem; background: var(--green); color: white; border: none; border-radius: var(--radius); font-family: var(--font); font-weight: 600; font-size: 1rem; cursor: pointer; width: 100%; }
+.form-note { font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem; text-align: center; }
+
+/* Footer */
+.offer-footer { padding: 1rem 1.5rem; background: var(--bg-card); border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-dim); }
+.footer-links { display: flex; gap: 1rem; }
+.footer-links a { color: var(--text-dim); text-decoration: none; }
+.footer-links a:hover { color: var(--green); }
+
+@media (max-width: 768px) {
+    .offer-header { flex-direction: column; gap: 0.5rem; }
+    .category-grid { grid-template-columns: repeat(3, 1fr); }
+    .listing-bottom { flex-wrap: wrap; }
+    .form-row { grid-template-columns: 1fr; }
+}

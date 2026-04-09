@@ -1,0 +1,95 @@
+@page "/post"
+
+<h1 class="page-heading">Post a Job</h1>
+<p class="page-sub">Reach thousands of professionals in Luxembourg and the Greater Region</p>
+
+<div class="post-form">
+    <div class="form-group">
+        <label>Job Title</label>
+        <input type="text" @bind="_title" placeholder="e.g. Senior .NET Developer" class="form-input" />
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Company</label>
+            <input type="text" @bind="_company" placeholder="Company name" class="form-input" />
+        </div>
+        <div class="form-group">
+            <label>Category</label>
+            <select @bind="_category" class="form-input">
+                <option value="">Select category...</option>
+                <option>IT & Software</option>
+                <option>Finance & Banking</option>
+                <option>EU Institutions</option>
+                <option>Engineering</option>
+                <option>Administration</option>
+                <option>Education</option>
+                <option>Hospitality</option>
+                <option>Logistics</option>
+                <option>Human Resources</option>
+                <option>Research & Science</option>
+                <option>Student Jobs</option>
+                <option>Other</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Type</label>
+            <select @bind="_type" class="form-input">
+                <option value="FullTime">Full-Time</option>
+                <option value="PartTime">Part-Time</option>
+                <option value="Contract">Contract</option>
+                <option value="Freelance">Freelance</option>
+                <option value="Internship">Internship</option>
+                <option value="StudentJob">Student Job</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>City</label>
+            <input type="text" @bind="_city" placeholder="Luxembourg City" class="form-input" />
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Salary Range (optional)</label>
+            <input type="text" @bind="_salary" placeholder="e.g. €60,000 - €80,000" class="form-input" />
+        </div>
+        <div class="form-group form-checks">
+            <label><input type="checkbox" @bind="_remote" /> Remote possible</label>
+            <label><input type="checkbox" @bind="_hybrid" /> Hybrid</label>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Description</label>
+        <textarea @bind="_description" rows="8" class="form-input" placeholder="Describe the role, requirements, and what you offer..."></textarea>
+    </div>
+
+    <div class="form-group">
+        <label>Required Languages (comma-separated)</label>
+        <input type="text" @bind="_languages" placeholder="English, French" class="form-input" />
+    </div>
+
+    <div class="form-group">
+        <label>Tags (comma-separated)</label>
+        <input type="text" @bind="_tags" placeholder="C#, .NET, Azure" class="form-input" />
+    </div>
+
+    <div class="form-group">
+        <label>Contact Email</label>
+        <input type="email" @bind="_email" placeholder="hr@company.lu" class="form-input" />
+    </div>
+
+    <button class="submit-btn">Publish Job — Free</button>
+    <p class="form-note">Jobs are listed for 30 days. Sign in to manage your listings.</p>
+</div>
+
+@code {
+    private string _title = "", _company = "", _category = "", _type = "FullTime";
+    private string _city = "Luxembourg City", _salary = "", _description = "";
+    private string _languages = "", _tags = "", _email = "";
+    private bool _remote, _hybrid;
+}

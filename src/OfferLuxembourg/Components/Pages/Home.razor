@@ -1,0 +1,141 @@
+@page "/"
+@inject ListingService ListingService
+
+<section class="hero">
+    <h1 class="hero-title">Buy, Sell & Rent in Luxembourg</h1>
+    <p class="hero-sub">@_totalCount listings across real estate, cars, electronics, and more</p>
+
+    <div class="search-bar">
+        <input type="text" @bind="_query" @bind:event="oninput" @onkeyup="Search"
+               placeholder="Search listings..."
+               class="search-input" />
+        <button class="search-btn" @onclick="Search">Search</button>
+    </div>
+</section>
+
+<section class="category-grid">
+    @foreach (var cat in _categoryCounts)
+    {
+        <button class="cat-card @(_selectedCategory == cat.Key ? "active" : "")"
+                @onclick="() => FilterCategory(cat.Key)">
+            <span class="cat-icon">@CategoryIcon(cat.Key)</span>
+            <span class="cat-name">@FormatCategory(cat.Key)</span>
+            <span class="cat-count">@cat.Value</span>
+        </button>
+    }
+</section>
+
+<section class="listings">
+    @foreach (var listing in _listings)
+    {
+        <div class="listing-card @(listing.IsFeatured ? "featured" : "")">
+            <div class="listing-content">
+                <div class="listing-top">
+                    <span class="listing-cat">@CategoryIcon(listing.Category) @FormatCategory(listing.Category)</span>
+                    @if (listing.IsFeatured)
+                    {
+                        <span class="listing-featured-badge">FEATURED</span>
+                    }
+                    <span class="listing-time">@FormatAge(listing.PostedAt)</span>
+                </div>
+
+                <h3 class="listing-title">@listing.Title</h3>
+                <p class="listing-desc">@listing.Description</p>
+
+                @if (listing.Category == ListingCategory.RealEstate && listing.SurfaceM2.HasValue)
+                {
+                    <div class="listing-specs">
+                        <span>📐 @listing.SurfaceM2 m²</span>
+                        @if (listing.Bedrooms.HasValue) { <span>🛏️ @listing.Bedrooms BR</span> }
+                        @if (listing.Bathrooms.HasValue) { <span>🚿 @listing.Bathrooms BA</span> }
+                    </div>
+                }
+                @if (listing.Category == ListingCategory.Cars && listing.Year.HasValue)
+                {
+                    <div class="listing-specs">
+                        <span>📅 @listing.Year</span>
+                        @if (listing.Mileage.HasValue) { <span>🛣️ @listing.Mileage.Value.ToString("N0") km</span> }
+                        @if (listing.FuelType != null) { <span>⛽ @listing.FuelType</span> }
+                    </div>
+                }
+
+                <div class="listing-bottom">
+                    <span class="listing-price @(listing.PriceType == PriceType.Free ? "free" : "")">
+                        @FormatPrice(listing)
+                    </span>
+                    <span class="listing-location">📍 @listing.Location.City</span>
+                    <span class="listing-seller">@listing.SellerName</span>
+                    <span class="listing-views">👁 @listing.ViewCount</span>
+                </div>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    private List<Listing> _listings = new();
+    private Dictionary<ListingCategory, int> _categoryCounts = new();
+    private int _totalCount;
+    private string _query = "";
+    private ListingCategory? _selectedCategory;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _listings = await ListingService.GetAllAsync(pageSize: 50);
+        _categoryCounts = await ListingService.GetCategoryCountsAsync();
+        _totalCount = await ListingService.GetCountAsync();
+    }
+
+    private async Task Search()
+    {
+        _selectedCategory = null;
+        if (string.IsNullOrWhiteSpace(_query))
+            _listings = await ListingService.GetAllAsync(pageSize: 50);
+        else
+            _listings = await ListingService.SearchAsync(_query);
+    }
+
+    private async Task FilterCategory(ListingCategory cat)
+    {
+        _selectedCategory = _selectedCategory == cat ? null : cat;
+        _listings = await ListingService.GetAllAsync(category: _selectedCategory, pageSize: 50);
+    }
+
+    private static string CategoryIcon(ListingCategory cat) => cat switch
+    {
+        ListingCategory.RealEstate => "🏠",
+        ListingCategory.Cars => "🚗",
+        ListingCategory.Electronics => "💻",
+        ListingCategory.Furniture => "🪑",
+        ListingCategory.Fashion => "👕",
+        ListingCategory.Sports => "🚴",
+        ListingCategory.HomeGarden => "🌿",
+        ListingCategory.Services => "🔧",
+        _ => "📦"
+    };
+
+    private static string FormatCategory(ListingCategory cat) => cat switch
+    {
+        ListingCategory.RealEstate => "Real Estate",
+        ListingCategory.HomeGarden => "Home & Garden",
+        _ => cat.ToString()
+    };
+
+    private static string FormatPrice(Listing l)
+    {
+        if (l.PriceType == PriceType.Free) return "FREE";
+        if (l.PriceType == PriceType.OnRequest) return "On request";
+        var price = l.Price >= 1000 ? $"€{l.Price:N0}" : $"€{l.Price:F0}";
+        if (l.PriceType == PriceType.PerMonth) price += "/mo";
+        if (l.PriceType == PriceType.Negotiable) price += " (neg.)";
+        return price;
+    }
+
+    private static string FormatAge(DateTime dt)
+    {
+        var span = DateTime.UtcNow - dt;
+        if (span.TotalHours < 1) return "Just now";
+        if (span.TotalHours < 24) return $"{(int)span.TotalHours}h ago";
+        return $"{(int)span.TotalDays}d ago";
+    }
+}

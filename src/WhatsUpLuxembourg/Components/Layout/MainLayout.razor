@@ -1,6 +1,8 @@
 @inherits LayoutComponentBase
+@using Luxembourg.UI.Components
 
 <div class="terminal">
+    <Luxembourg.UI.Components.EcosystemNav CurrentDomain="whatsup.lu" />
     <header class="terminal-header">
         <div class="header-left">
             <span class="logo">▶ WHAT'S UP!</span>
@@ -63,8 +65,12 @@
 
     <footer class="terminal-footer">
         <span class="footer-status">● CONNECTED</span>
-        <span class="footer-info">OPEN DATA POWERED</span>
-        <span class="footer-info">data.public.lu │ mobiliteit.lu │ meteolux.lu</span>
-        <span class="footer-copy">© @DateTime.Now.Year What's Up! Luxembourg</span>
+        <span class="footer-info">OPEN DATA POWERED │ data.public.lu │ mobiliteit.lu │ open-meteo.com</span>
+        <span class="footer-info">
+            <a href="https://hire.lu" style="color: var(--accent-blue); text-decoration: none;">hire.lu</a> │
+            <a href="https://offer.lu" style="color: var(--accent-green); text-decoration: none;">offer.lu</a> │
+            <a href="https://appetite.lu" style="color: var(--accent-red); text-decoration: none;">appetite.lu</a>
+        </span>
+        <span class="footer-copy">© @DateTime.Now.Year Luxembourg.lu Ecosystem</span>
     </footer>
 </div>

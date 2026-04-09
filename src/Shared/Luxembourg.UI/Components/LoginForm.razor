@@ -1,0 +1,62 @@
+@* Shared login form used across all Luxembourg.lu services *@
+
+<div class="auth-form">
+    <div class="auth-header">
+        <h2 class="auth-title">@Title</h2>
+        <p class="auth-subtitle">One account for all Luxembourg.lu services</p>
+    </div>
+
+    <div class="auth-services-preview">
+        @foreach (var svc in ServiceInfo.All)
+        {
+            <span class="auth-svc-badge" style="--svc-color: @svc.Color;">@svc.Icon @svc.Name</span>
+        }
+    </div>
+
+    @if (!string.IsNullOrEmpty(ErrorMessage))
+    {
+        <div class="auth-error">@ErrorMessage</div>
+    }
+
+    <div class="auth-field">
+        <label class="auth-label">EMAIL</label>
+        <input type="email" @bind="Email" class="auth-input" placeholder="you@example.com" />
+    </div>
+
+    <div class="auth-field">
+        <label class="auth-label">PASSWORD</label>
+        <input type="password" @bind="Password" class="auth-input" placeholder="Enter password" />
+    </div>
+
+    @if (ShowDisplayName)
+    {
+        <div class="auth-field">
+            <label class="auth-label">DISPLAY NAME</label>
+            <input type="text" @bind="DisplayName" class="auth-input" placeholder="Your name" />
+        </div>
+    }
+
+    <button class="auth-button" @onclick="OnSubmit">
+        @ButtonText
+    </button>
+
+    <div class="auth-footer">
+        @FooterContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Sign In";
+    [Parameter] public string ButtonText { get; set; } = "Sign In";
+    [Parameter] public bool ShowDisplayName { get; set; }
+    [Parameter] public string? ErrorMessage { get; set; }
+    [Parameter] public EventCallback OnSubmit { get; set; }
+    [Parameter] public RenderFragment? FooterContent { get; set; }
+
+    [Parameter] public string Email { get; set; } = "";
+    [Parameter] public EventCallback<string> EmailChanged { get; set; }
+    [Parameter] public string Password { get; set; } = "";
+    [Parameter] public EventCallback<string> PasswordChanged { get; set; }
+    [Parameter] public string DisplayName { get; set; } = "";
+    [Parameter] public EventCallback<string> DisplayNameChanged { get; set; }
+}

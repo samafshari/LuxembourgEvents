@@ -1,0 +1,34 @@
+@* Shared navigation bar linking all Luxembourg.lu services *@
+
+<nav class="ecosystem-nav">
+    <div class="eco-services">
+        @foreach (var service in ServiceInfo.All)
+        {
+            var isActive = service.Domain == CurrentDomain;
+            <a href="https://@service.Domain"
+               class="eco-link @(isActive ? "active" : "")"
+               style="--svc-color: @service.Color;">
+                <span class="eco-icon">@service.Icon</span>
+                <span class="eco-name">@service.Name</span>
+            </a>
+        }
+    </div>
+    <div class="eco-auth">
+        @if (IsAuthenticated)
+        {
+            <span class="eco-user">@UserName</span>
+            <a href="/account/logout" class="eco-link">Logout</a>
+        }
+        else
+        {
+            <a href="/account/login" class="eco-link">Login</a>
+            <a href="/account/register" class="eco-link eco-register">Sign Up</a>
+        }
+    </div>
+</nav>
+
+@code {
+    [Parameter] public string CurrentDomain { get; set; } = "";
+    [Parameter] public bool IsAuthenticated { get; set; }
+    [Parameter] public string? UserName { get; set; }
+}
